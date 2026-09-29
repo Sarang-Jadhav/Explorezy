@@ -1,0 +1,61 @@
+<% layout("/layouts/boilerplate") %>
+<body>
+    <h3 class="indexh3">All Listings</h3>
+    <!-- <form method="GET" action="/listings/new">
+        <button>Create New Listing</button>
+    </form> -->
+    <div class="search-container">
+        <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="🔍 Search by location..." 
+            class="form-control search-box"
+        />
+    </div>
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+        <% for(let listing of allListings){ %>
+        <a href="/listings/<%= listing._id %>" class="listing-link listing-card" data-location="<%= listing.location.toLowerCase() %>">
+
+        <div class="card col">
+                <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
+                <div class="card-img-overlay"><%= listing.location %>,<%= listing.country %></div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <b><%= listing.title %></b> <br>
+                        &#8377;<%= listing.price.toLocaleString("en-In") %>/night
+                    </p>
+                </div>
+            </div>
+        </a>
+        <% } %>
+    </div>
+    <p id="noResults" style="display:none; text-align:center; font-weight:600;">
+        No listings found 😔
+    </p>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const cards = document.querySelectorAll(".listing-card");
+        const noResults = document.getElementById("noResults");
+
+        searchInput.addEventListener("keyup", () => {
+            const value = searchInput.value.toLowerCase();
+            let visible = 0;
+
+            cards.forEach(card => {
+            const location = card.getAttribute("data-location");
+
+            if (location.includes(value)) {
+                card.style.display = "";
+                visible++;
+            } else {
+                card.style.display = "none";
+            }
+            });
+
+            noResults.style.display = visible === 0 ? "block" : "none";
+        });
+    </script>
+</body>
+
+

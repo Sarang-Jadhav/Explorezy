@@ -1,0 +1,51 @@
+<% layout("/layouts/boilerplate") %>
+<div class="row">
+<div class="col-8 offset-2">
+    <br>
+    <h3>Create a new Listing: </h3>
+    <br>
+    <form action="/listings" method="post" novalidate class="needs-validation">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input name="listing[title]" placeholder="Enter title" type="text" class="form-control" required>
+            <div class="valid-feedback">Title seems good</div>
+            <div class="invalid-feedback">Add suitable title</div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea name="listing[description]" class="form-control" cols="20" rows="2" required></textarea>
+            <div class="valid-feedback">Description seems good</div>
+            <div class="invalid-feedback">PLease add short Description </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="image" class="form-label">Image</label>
+            <input name="listing[image][url]" placeholder="enter URL" type="text" class="form-control">
+        </div>
+        
+        <div class="row">
+            <div class="mb-3 col-md-5">
+                <label for="price" class="form-label">Price</label>
+                <input name="listing[price]" placeholder="~1500" type="number" class="form-control" required>
+                <div class="invalid-feedback">Enter correct price</div>
+            </div>
+
+            <div class="mb-3 col-md-7">
+                <label for="location" class="form-label">Location</label>
+                <input name="listing[location]" placeholder="enter location" type="text" class="form-control" required>
+                <div class="invalid-feedback">Enter correct location</div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="country" class="form-label">Country</label>
+            <input name="listing[country]" placeholder="India" type="text" class="form-control" required>
+            <div class="invalid-feedback">Enter correct country</div>
+        </div>
+        
+        <button class="btn btn-dark add-btn">Add</button>
+        <br><br>
+    </form>
+</div>    
+</div>
