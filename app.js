@@ -54,7 +54,18 @@ app.get("/listings/:id",async(req,res,next)=>{
 
 //Create route 
 app.post("/listings", async(req,res,next)=>{
-    const newListing = new Listing(req.body.listing);
+    const { title, description, price, location, country, image } = req.body.listing || {};
+    const newListing = new Listing({
+        title,
+        description,
+        price,
+        location,
+        country,
+        image: {
+            url: image?.url,
+            filename: "listingimage"
+        }
+    });
     await newListing.save();
     res.redirect("/listings");
 })
@@ -75,16 +86,22 @@ app.get("/listings/:id/edit", async(req,res,next)=>{
 app.put("/listings/:id", async (req, res, next) => {
     let { id } = req.params;
 
-    let updatedData = req.body.listing;
+    const { title, description, price, location, country, image } = req.body.listing || {};
 
-    // Check if image URL is provided
-    if (updatedData.image && updatedData.image.trim() !== "") {
+    const updatedData = {
+        title,
+        description,
+        price,
+        location,
+        country
+    };
+
+    // Check if image URL is provided as a non-empty string
+    if (typeof image === "string" && image.trim() !== "") {
         updatedData.image = {
-        url: updatedData.image,
-        filename: "listingimage"
+            url: image.trim(),
+            filename: "listingimage"
         };
-    } else {
-        delete updatedData.image; // keep old image
     }
 
     const updatedListing = await Listing.findByIdAndUpdate(
