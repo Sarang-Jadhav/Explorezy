@@ -2,18 +2,35 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const listingSchema = new Schema({
-    title : {
+    title: {
         type: String,
         required: true,
+        trim: true,
     },
-    description : String,
-    image : {
+    description: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    image: {
         filename: String,
         url: String,
     },
-    price : Number,
-    location : String,
-    country : String,
+    price: {
+        type: Number,
+        required: true,
+        min: [0, "Price must be a positive number"],
+    },
+    location: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    country: {
+        type: String,
+        required: true,
+        trim: true,
+    },
 });
 
 const Listing = mongoose.model("Listing", listingSchema);

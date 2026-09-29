@@ -87,7 +87,11 @@ app.put("/listings/:id", async (req, res, next) => {
         delete updatedData.image; // keep old image
     }
 
-    const updatedListing = await Listing.findByIdAndUpdate(id, updatedData);
+    const updatedListing = await Listing.findByIdAndUpdate(
+        id,
+        updatedData,
+        { runValidators: true }
+    );
     if (!updatedListing) {
         const err = new Error("Listing not found");
         err.status = 404;
