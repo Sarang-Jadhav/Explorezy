@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
@@ -13,7 +14,7 @@ app.use(methodOverride("_method"));
 app.engine('ejs',ejsMate);
 app.use(express.static(path.join(__dirname,"/public")));
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const MONGO_URL = process.env.MONGODB_URI;
 
 main().then(()=>{
     console.log("Connected to DB");
@@ -102,6 +103,8 @@ app.delete("/listings/:id", async(req,res)=>{
 //     res.send("Successful Testing");
 // });
 
-app.listen(8080,()=>{
-    console.log("server is listning to port 8080");
+const PORT = process.env.PORT;
+
+app.listen(PORT,()=>{
+    console.log(`server is listning to port ${PORT}`);
 });
