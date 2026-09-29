@@ -41,28 +41,38 @@ app.get("/listings/new", (req,res)=>{
 })
 
 //Show route
-app.get("/listings/:id",async(req,res)=>{
+app.get("/listings/:id",async(req,res,next)=>{
     let {id} = req.params;
     const listing = await Listing.findById(id);
+    if (!listing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
     res.render("listings/show.ejs",{listing});
 })
 
 //Create route 
-app.post("/listings", async(req,res)=>{
+app.post("/listings", async(req,res,next)=>{
     const newListing = new Listing(req.body.listing);
     await newListing.save();
     res.redirect("/listings");
 })
 
 //Edit route
-app.get("/listings/:id/edit", async(req,res)=>{
+app.get("/listings/:id/edit", async(req,res,next)=>{
     let {id} = req.params;
     const listing = await Listing.findById(id);
+    if (!listing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
     res.render("listings/edit.ejs",{listing});
 })
 
 //Upadte route
-app.put("/listings/:id", async (req, res) => {
+app.put("/listings/:id", async (req, res, next) => {
     let { id } = req.params;
 
     let updatedData = req.body.listing;
@@ -77,14 +87,24 @@ app.put("/listings/:id", async (req, res) => {
         delete updatedData.image; // keep old image
     }
 
-    await Listing.findByIdAndUpdate(id, updatedData);
+    const updatedListing = await Listing.findByIdAndUpdate(id, updatedData);
+    if (!updatedListing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
     res.redirect(`/listings/${id}`);
 });
 
 //Delete route
-app.delete("/listings/:id", async(req,res)=>{
+app.delete("/listings/:id", async(req,res,next)=>{
     let {id} = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
+    if (!deletedListing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
     console.log(deletedListing);
     res.redirect("/listings");
 })
@@ -102,6 +122,61 @@ app.delete("/listings/:id", async(req,res)=>{
 //     console.log("Sample was saved");
 //     res.send("Successful Testing");
 // });
+
+// 404 handler for undefined routes
+app.use((req, res, next) => {
+    const err = new Error("Page Not Found");
+    err.status = 404;
+    next(err);
+});
+
+// Centralized error handling middleware
+app.use((err, req, res, next) => {
+    console.error(err);
+    let status = err.status || 500;
+    let message = "Something went wrong";
+
+    if (err.name === "CastError") {
+        status = 404;
+        message = "Listing not found";
+    } else if (err.name === "ValidationError") {
+        status = 400;
+        message = "Validation failed: " + Object.values(err.errors || {}).map(e => e.message).join(", ");
+    } else if (status === 404) {
+        message = err.message || "Page Not Found";
+    }
+
+    const safeMessage = String(message)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    res.status(status).send(`
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error ${status} - Explorezy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-8 offset-2 text-center">
+                <h1 class="display-4 text-danger">${status}</h1>
+                <p class="lead">${safeMessage}</p>
+                <a href="/listings" class="btn btn-dark mt-3">Back to All Listings</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+    `);
+});
 
 const PORT = process.env.PORT;
 
