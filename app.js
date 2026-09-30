@@ -10,6 +10,8 @@ const session = require("express-session");
 const flash = require("connect-flash");
 const connectMongo = require("connect-mongo");
 const MongoStore = connectMongo.create ? connectMongo : (connectMongo.MongoStore || connectMongo.default);
+const passport = require("passport");
+const configurePassport = require("./config/passport.js");
 
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
@@ -47,9 +49,14 @@ const sessionOptions = {
 app.use(session(sessionOptions));
 app.use(flash());
 
+app.use(passport.initialize());
+app.use(passport.session());
+configurePassport(passport);
+
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
+    res.locals.currentUser = req.user;
     next();
 });
 
