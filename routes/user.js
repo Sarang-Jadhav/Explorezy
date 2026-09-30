@@ -13,6 +13,7 @@ router.post(
     passport.authenticate("local", {
         failureRedirect: "/login",
         failureFlash: true,
+        keepSessionInfo: true,
     }),
     userController.login
 );

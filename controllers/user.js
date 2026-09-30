@@ -1,6 +1,24 @@
 const User = require("../models/user.js");
 const bcrypt = require("bcryptjs");
 
+const getSafeReturnTo = (req) => {
+    const rawTarget = req.session ? req.session.returnTo : undefined;
+
+    if (req.session) {
+        delete req.session.returnTo;
+    }
+
+    if (
+        typeof rawTarget === "string" &&
+        rawTarget.startsWith("/") &&
+        !rawTarget.startsWith("//")
+    ) {
+        return rawTarget;
+    }
+
+    return "/listings";
+};
+
 const renderSignupForm = (req, res) => {
     res.render("users/signup.ejs");
 };
@@ -41,12 +59,14 @@ const signup = async (req, res, next) => {
 
         const registeredUser = await newUser.save();
 
+        const redirectUrl = getSafeReturnTo(req);
+
         req.login(registeredUser, (err) => {
             if (err) {
                 return next(err);
             }
             req.flash("success", "Welcome to Explorezy!");
-            return res.redirect("/listings");
+            return res.redirect(redirectUrl);
         });
     } catch (err) {
         next(err);
@@ -58,8 +78,9 @@ const renderLoginForm = (req, res) => {
 };
 
 const login = (req, res) => {
+    const redirectUrl = getSafeReturnTo(req);
     req.flash("success", "Welcome back to Explorezy!");
-    res.redirect("/listings");
+    res.redirect(redirectUrl);
 };
 
 const logout = (req, res, next) => {
