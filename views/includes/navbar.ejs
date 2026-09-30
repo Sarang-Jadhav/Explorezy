@@ -9,10 +9,24 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
       <div class="navbar-nav">
-        <a class="nav-link " href="/">Home</a>
+        <a class="nav-link" href="/">Home</a>
         <a class="nav-link" href="/listings">All Listings</a>
         <a class="nav-link" href="/listings/new">Add new Listing</a>
-        
+      </div>
+      <div class="navbar-nav ms-auto align-items-md-center">
+        <% if (!currentUser) { %>
+          <a class="nav-link" href="/signup">Sign Up</a>
+          <a class="nav-link" href="/login">Login</a>
+        <% } else { %>
+          <span class="nav-link text-secondary fw-semibold pe-none">
+            <i class="fa-regular fa-user me-1"></i><%= currentUser.username %>
+          </span>
+          <form action="/logout" method="POST" class="d-inline">
+            <button type="submit" class="btn nav-link border-0 bg-transparent">
+              Log Out
+            </button>
+          </form>
+        <% } %>
       </div>
     </div>
   </div>
