@@ -1,0 +1,105 @@
+const Listing = require("../models/listing.js");
+
+const index = async (req, res, next) => {
+    const allListings = await Listing.find({});
+    res.render("listings/index.ejs", { allListings });
+};
+
+const renderNewForm = (req, res, next) => {
+    res.render("listings/new.ejs");
+};
+
+const showListing = async (req, res, next) => {
+    let { id } = req.params;
+    const listing = await Listing.findById(id);
+    if (!listing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
+    res.render("listings/show.ejs", { listing });
+};
+
+const createListing = async (req, res, next) => {
+    const { title, description, price, location, country, image } = req.body.listing || {};
+    const newListing = new Listing({
+        title,
+        description,
+        price,
+        location,
+        country,
+        image: {
+            url: image?.url,
+            filename: "listingimage"
+        }
+    });
+    await newListing.save();
+    res.redirect("/listings");
+};
+
+const renderEditForm = async (req, res, next) => {
+    let { id } = req.params;
+    const listing = await Listing.findById(id);
+    if (!listing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
+    res.render("listings/edit.ejs", { listing });
+};
+
+const updateListing = async (req, res, next) => {
+    let { id } = req.params;
+
+    const { title, description, price, location, country, image } = req.body.listing || {};
+
+    const updatedData = {
+        title,
+        description,
+        price,
+        location,
+        country
+    };
+
+    // Check if image URL is provided as a non-empty string
+    if (typeof image === "string" && image.trim() !== "") {
+        updatedData.image = {
+            url: image.trim(),
+            filename: "listingimage"
+        };
+    }
+
+    const updatedListing = await Listing.findByIdAndUpdate(
+        id,
+        updatedData,
+        { runValidators: true }
+    );
+    if (!updatedListing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
+    res.redirect(`/listings/${id}`);
+};
+
+const destroyListing = async (req, res, next) => {
+    let { id } = req.params;
+    let deletedListing = await Listing.findByIdAndDelete(id);
+    if (!deletedListing) {
+        const err = new Error("Listing not found");
+        err.status = 404;
+        return next(err);
+    }
+    console.log(deletedListing);
+    res.redirect("/listings");
+};
+
+module.exports = {
+    index,
+    renderNewForm,
+    showListing,
+    createListing,
+    renderEditForm,
+    updateListing,
+    destroyListing
+};

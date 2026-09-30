@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
-const Listing = require("./models/listing.js");
+const listingRouter = require("./routes/listing.js");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
@@ -29,120 +29,7 @@ app.get("/",(req,res)=>{
     res.send("Hi, I am root");
 });
 
-//Index route
-app.get("/listings",async (req,res) =>{
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs",{allListings});
-});
-
-//New route
-app.get("/listings/new", (req,res)=>{
-    res.render("listings/new.ejs");
-})
-
-//Show route
-app.get("/listings/:id",async(req,res,next)=>{
-    let {id} = req.params;
-    const listing = await Listing.findById(id);
-    if (!listing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
-    }
-    res.render("listings/show.ejs",{listing});
-})
-
-//Create route 
-app.post("/listings", async(req,res,next)=>{
-    const { title, description, price, location, country, image } = req.body.listing || {};
-    const newListing = new Listing({
-        title,
-        description,
-        price,
-        location,
-        country,
-        image: {
-            url: image?.url,
-            filename: "listingimage"
-        }
-    });
-    await newListing.save();
-    res.redirect("/listings");
-})
-
-//Edit route
-app.get("/listings/:id/edit", async(req,res,next)=>{
-    let {id} = req.params;
-    const listing = await Listing.findById(id);
-    if (!listing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
-    }
-    res.render("listings/edit.ejs",{listing});
-})
-
-//Upadte route
-app.put("/listings/:id", async (req, res, next) => {
-    let { id } = req.params;
-
-    const { title, description, price, location, country, image } = req.body.listing || {};
-
-    const updatedData = {
-        title,
-        description,
-        price,
-        location,
-        country
-    };
-
-    // Check if image URL is provided as a non-empty string
-    if (typeof image === "string" && image.trim() !== "") {
-        updatedData.image = {
-            url: image.trim(),
-            filename: "listingimage"
-        };
-    }
-
-    const updatedListing = await Listing.findByIdAndUpdate(
-        id,
-        updatedData,
-        { runValidators: true }
-    );
-    if (!updatedListing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
-    }
-    res.redirect(`/listings/${id}`);
-});
-
-//Delete route
-app.delete("/listings/:id", async(req,res,next)=>{
-    let {id} = req.params;
-    let deletedListing = await Listing.findByIdAndDelete(id);
-    if (!deletedListing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
-    }
-    console.log(deletedListing);
-    res.redirect("/listings");
-})
-
-// app.get("/testlisting",async(req,res) =>{
-//     let sampleListing = new Listing({
-//         title: "My New Villa",
-//         description: "By the beach",
-//         price: 1200,
-//         location: "Calangute, Goa",
-//         country: "India",
-//     });
-
-//     await sampleListing.save();
-//     console.log("Sample was saved");
-//     res.send("Successful Testing");
-// });
+app.use("/listings", listingRouter);
 
 // 404 handler for undefined routes
 app.use((req, res, next) => {
