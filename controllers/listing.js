@@ -31,7 +31,8 @@ const createListing = async (req, res, next) => {
         image: {
             url: image?.url,
             filename: "listingimage"
-        }
+        },
+        owner: req.user._id
     });
     await newListing.save();
     res.redirect("/listings");
