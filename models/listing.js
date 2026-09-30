@@ -31,6 +31,10 @@ const listingSchema = new Schema({
         required: true,
         trim: true,
     },
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+    },
 });
 
 const Listing = mongoose.model("Listing", listingSchema);
