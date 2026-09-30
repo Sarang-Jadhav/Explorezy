@@ -53,7 +53,29 @@ const signup = async (req, res, next) => {
     }
 };
 
+const renderLoginForm = (req, res) => {
+    res.render("users/login.ejs");
+};
+
+const login = (req, res) => {
+    req.flash("success", "Welcome back to Explorezy!");
+    res.redirect("/listings");
+};
+
+const logout = (req, res, next) => {
+    req.logout((err) => {
+        if (err) {
+            return next(err);
+        }
+        req.flash("success", "You are logged out!");
+        return res.redirect("/listings");
+    });
+};
+
 module.exports = {
     renderSignupForm,
     signup,
+    renderLoginForm,
+    login,
+    logout,
 };
