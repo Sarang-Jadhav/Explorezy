@@ -9,6 +9,11 @@
         <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
         <div class="card-body">
             <p class="card-text">
+                <% if (listing.owner) { %>
+                    <i>Hosted by <%= listing.owner.username %></i><br>
+                <% } else { %>
+                    <i>Owner information unavailable</i><br>
+                <% } %>
                 <b><%= listing.title %></b><br>
                 <%= listing.description %> <br>
                 &#8377;<%= listing.price.toLocaleString("en-In") %> <br>
@@ -20,10 +25,12 @@
     <br>
 
 </div>
-<div class="btns mb-3">
+<% if (currentUser && listing.owner && listing.owner._id.equals(currentUser._id)) { %>
+    <div class="btns mb-3">
         <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn"> Edit </a>
     
         <form method="post" action="/listings/<%=listing._id%>?_method=DELETE">
             <button class="btn btn-dark offset-5">Delete</button>
         </form>
     </div>
+<% } %>

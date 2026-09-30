@@ -11,7 +11,7 @@ const renderNewForm = (req, res, next) => {
 
 const showListing = async (req, res, next) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id);
+    const listing = await Listing.findById(id).populate("owner");
     if (!listing) {
         const err = new Error("Listing not found");
         err.status = 404;
