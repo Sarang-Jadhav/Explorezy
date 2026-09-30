@@ -3,6 +3,7 @@ const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
 const listingRouter = require("./routes/listing.js");
+const userRouter = require("./routes/user.js");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
@@ -73,6 +74,7 @@ app.get("/",(req,res)=>{
     res.send("Hi, I am root");
 });
 
+app.use("/", userRouter);
 app.use("/listings", listingRouter);
 
 // 404 handler for undefined routes
