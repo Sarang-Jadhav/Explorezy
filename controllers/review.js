@@ -58,6 +58,31 @@ const createReview = async (req, res, next) => {
     }
 };
 
+const destroyReview = async (req, res, next) => {
+    try {
+        const { id, reviewId } = req.params;
+
+        const review = await Review.findById(reviewId);
+        if (!review) {
+            req.flash("error", "Review not found!");
+            return res.redirect(`/listings/${id}`);
+        }
+
+        if (!review.listing.equals(id)) {
+            req.flash("error", "You do not have permission to do that!");
+            return res.redirect(`/listings/${id}`);
+        }
+
+        await Review.findByIdAndDelete(reviewId);
+
+        req.flash("success", "Review deleted successfully!");
+        return res.redirect(`/listings/${id}`);
+    } catch (err) {
+        next(err);
+    }
+};
+
 module.exports = {
     createReview,
+    destroyReview,
 };

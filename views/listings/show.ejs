@@ -49,6 +49,25 @@
                         <p class="card-text">Rating: <%= review.rating %>/5</p>
                         <p class="card-text"><%= review.comment %></p>
                         <p class="card-text text-muted small"><%= review.createdAt ? review.createdAt.toLocaleDateString("en-IN") : "" %></p>
+                        <% if (
+                            currentUser &&
+                            review.author &&
+                            (
+                                review.author._id
+                                    ? review.author._id.equals(currentUser._id)
+                                    : review.author.equals(currentUser._id)
+                            )
+                        ) { %>
+                            <form
+                                method="POST"
+                                action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                                class="d-inline"
+                            >
+                                <button type="submit" class="btn btn-sm btn-dark">
+                                    Delete
+                                </button>
+                            </form>
+                        <% } %>
                     </div>
                 </div>
             <% }); %>
