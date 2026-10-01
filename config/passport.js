@@ -12,7 +12,12 @@ module.exports = function configurePassport(passport) {
             async (username, password, done) => {
                 try {
                     const cleanUsername = typeof username === "string" ? username.trim() : "";
-                    const user = await User.findOne({ username: cleanUsername });
+                    const user = await User.findOne({
+                        username: cleanUsername,
+                    }).collation({
+                        locale: "en",
+                        strength: 2,
+                    });
 
                     if (!user) {
                         return done(null, false, {

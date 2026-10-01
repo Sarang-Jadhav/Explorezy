@@ -19,6 +19,8 @@ const getSafeReturnTo = (req) => {
     return "/listings";
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const renderSignupForm = (req, res) => {
     res.render("users/signup.ejs");
 };
@@ -36,7 +38,22 @@ const signup = async (req, res, next) => {
             return res.redirect("/signup");
         }
 
-        const existingUsername = await User.findOne({ username: cleanUsername });
+        if (!EMAIL_REGEX.test(cleanEmail)) {
+            req.flash("error", "Please enter a valid email address.");
+            return res.redirect("/signup");
+        }
+
+        if (rawPassword.trim().length === 0) {
+            req.flash("error", "Password cannot be empty or only whitespace.");
+            return res.redirect("/signup");
+        }
+
+        const existingUsername = await User.findOne({
+            username: cleanUsername,
+        }).collation({
+            locale: "en",
+            strength: 2,
+        });
         if (existingUsername) {
             req.flash("error", "A user with that username already exists.");
             return res.redirect("/signup");
