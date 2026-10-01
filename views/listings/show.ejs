@@ -34,3 +34,24 @@
         </form>
     </div>
 <% } %>
+
+<div class="col-8 offset-3 mb-4">
+    <hr>
+    <h4>All Reviews</h4>
+    <% if (!reviews || reviews.length === 0) { %>
+        <p class="text-muted">No reviews yet.</p>
+    <% } else { %>
+        <div class="row">
+            <% reviews.forEach((review) => { %>
+                <div class="card col-5 ms-3 mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title"><%= review.author && review.author.username ? review.author.username : "Anonymous User" %></h5>
+                        <p class="card-text">Rating: <%= review.rating %>/5</p>
+                        <p class="card-text"><%= review.comment %></p>
+                        <p class="card-text text-muted small"><%= review.createdAt ? review.createdAt.toLocaleDateString("en-IN") : "" %></p>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } %>
+</div>

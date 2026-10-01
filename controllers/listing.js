@@ -1,4 +1,5 @@
 const Listing = require("../models/listing.js");
+const Review = require("../models/review.js");
 
 const index = async (req, res, next) => {
     const allListings = await Listing.find({});
@@ -10,14 +11,21 @@ const renderNewForm = (req, res, next) => {
 };
 
 const showListing = async (req, res, next) => {
-    let { id } = req.params;
-    const listing = await Listing.findById(id).populate("owner", "username");
-    if (!listing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
+    try {
+        let { id } = req.params;
+        const listing = await Listing.findById(id).populate("owner", "username");
+        if (!listing) {
+            const err = new Error("Listing not found");
+            err.status = 404;
+            return next(err);
+        }
+        const reviews = await Review.find({ listing: id })
+            .populate("author", "username")
+            .sort({ createdAt: -1 });
+        res.render("listings/show.ejs", { listing, reviews });
+    } catch (err) {
+        next(err);
     }
-    res.render("listings/show.ejs", { listing });
 };
 
 const createListing = async (req, res, next) => {
