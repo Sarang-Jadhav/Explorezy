@@ -37,6 +37,55 @@
 
 <div class="col-8 offset-3 mb-4">
     <hr>
+    <% const isListingOwner = Boolean(currentUser && listing.owner && listing.owner._id.equals(currentUser._id)); %>
+
+    <% if (!currentUser) { %>
+        <h4>Leave a Review</h4>
+        <p class="text-muted">Want to leave a review? <a href="/login" class="text-decoration-none">Log in</a></p>
+    <% } else if (isListingOwner) { %>
+        <h4>Leave a Review</h4>
+        <p class="text-muted">You cannot review your own listing.</p>
+    <% } else if (hasReviewed) { %>
+        <h4>Leave a Review</h4>
+        <p class="text-muted">You have already reviewed this listing.</p>
+    <% } else { %>
+        <h4>Leave a Review</h4>
+        <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation mb-4">
+            <div class="mb-3">
+                <label for="rating" class="form-label">Rating</label>
+                <select
+                    name="review[rating]"
+                    id="rating"
+                    class="form-select"
+                    required
+                >
+                    <option value="" selected disabled>Select a rating</option>
+                    <option value="1">1 / 5</option>
+                    <option value="2">2 / 5</option>
+                    <option value="3">3 / 5</option>
+                    <option value="4">4 / 5</option>
+                    <option value="5">5 / 5</option>
+                </select>
+                <div class="invalid-feedback">Please select a rating.</div>
+            </div>
+            <div class="mb-3">
+                <label for="comment" class="form-label">Comments</label>
+                <textarea
+                    name="review[comment]"
+                    id="comment"
+                    cols="30"
+                    rows="3"
+                    class="form-control"
+                    placeholder="Share your experience..."
+                    required
+                ></textarea>
+                <div class="invalid-feedback">Please enter a review comment.</div>
+            </div>
+            <button type="submit" class="btn btn-outline-dark">Submit Review</button>
+        </form>
+    <% } %>
+
+    <hr>
     <h4>All Reviews</h4>
     <% if (!reviews || reviews.length === 0) { %>
         <p class="text-muted">No reviews yet.</p>

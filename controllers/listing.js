@@ -22,7 +22,19 @@ const showListing = async (req, res, next) => {
         const reviews = await Review.find({ listing: id })
             .populate("author", "username")
             .sort({ createdAt: -1 });
-        res.render("listings/show.ejs", { listing, reviews });
+
+        let hasReviewed = false;
+        if (req.user) {
+            hasReviewed = reviews.some(
+                (review) =>
+                    review.author &&
+                    (review.author._id
+                        ? review.author._id.equals(req.user._id)
+                        : review.author.equals(req.user._id))
+            );
+        }
+
+        res.render("listings/show.ejs", { listing, reviews, hasReviewed });
     } catch (err) {
         next(err);
     }
