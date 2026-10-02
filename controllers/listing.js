@@ -1,5 +1,6 @@
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
+const { geocodeListing } = require("../utils/geocode.js");
 
 const index = async (req, res, next) => {
     const allListings = await Listing.find({});
@@ -50,7 +51,7 @@ const showListing = async (req, res, next) => {
                         (sum, review) => sum + review.rating,
                         0
                     ) / reviewCount
-                  ).toFixed(1)
+                ).toFixed(1)
                 : null;
 
         res.render("listings/show.ejs", {
@@ -66,21 +67,36 @@ const showListing = async (req, res, next) => {
 };
 
 const createListing = async (req, res, next) => {
-    const { title, description, price, location, country, image } = req.body.listing || {};
-    const newListing = new Listing({
-        title,
-        description,
-        price,
-        location,
-        country,
-        image: {
-            url: image?.url,
-            filename: "listingimage"
-        },
-        owner: req.user._id
-    });
-    await newListing.save();
-    res.redirect("/listings");
+    try {
+        const { title, description, price, location, country, image } = req.body.listing || {};
+
+        let geometry = null;
+        if (location && country) {
+            geometry = await geocodeListing(location, country);
+        }
+
+        if (!geometry && req.flash) {
+            req.flash("error", "Listing created, but the location could not be mapped.");
+        }
+
+        const newListing = new Listing({
+            title,
+            description,
+            price,
+            location,
+            country,
+            geometry: geometry || undefined,
+            image: {
+                url: image?.url,
+                filename: "listingimage"
+            },
+            owner: req.user._id
+        });
+        await newListing.save();
+        res.redirect("/listings");
+    } catch (err) {
+        next(err);
+    }
 };
 
 const renderEditForm = async (req, res, next) => {
@@ -95,37 +111,76 @@ const renderEditForm = async (req, res, next) => {
 };
 
 const updateListing = async (req, res, next) => {
-    let { id } = req.params;
+    try {
+        let { id } = req.params;
 
-    const { title, description, price, location, country, image } = req.body.listing || {};
+        const listing = await Listing.findById(id);
+        if (!listing) {
+            const err = new Error("Listing not found");
+            err.status = 404;
+            return next(err);
+        }
 
-    const updatedData = {
-        title,
-        description,
-        price,
-        location,
-        country
-    };
+        const { title, description, price, location, country, image } = req.body.listing || {};
 
-    // Check if image URL is provided as a non-empty string
-    if (typeof image === "string" && image.trim() !== "") {
-        updatedData.image = {
-            url: image.trim(),
-            filename: "listingimage"
+        const updatedData = {
+            title,
+            description,
+            price,
+            location,
+            country
         };
-    }
 
-    const updatedListing = await Listing.findByIdAndUpdate(
-        id,
-        updatedData,
-        { runValidators: true }
-    );
-    if (!updatedListing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
+        // Check if image URL is provided as a non-empty string
+        if (typeof image === "string" && image.trim() !== "") {
+            updatedData.image = {
+                url: image.trim(),
+                filename: "listingimage"
+            };
+        }
+
+        const oldLocation = (listing.location || "").trim().toLowerCase();
+        const oldCountry = (listing.country || "").trim().toLowerCase();
+        const newLocation = typeof location === "string" ? location.trim().toLowerCase() : "";
+        const newCountry = typeof country === "string" ? country.trim().toLowerCase() : "";
+
+        const locationChanged = oldLocation !== newLocation || oldCountry !== newCountry;
+
+        let updateQuery;
+
+        if (locationChanged) {
+            const geometry = await geocodeListing(location, country);
+            if (geometry) {
+                updatedData.geometry = geometry;
+                updateQuery = { $set: updatedData };
+            } else {
+                updateQuery = {
+                    $set: updatedData,
+                    $unset: { geometry: 1 }
+                };
+                if (req.flash) {
+                    req.flash("error", "Listing updated, but the new location could not be mapped.");
+                }
+            }
+        } else {
+            // Location and country unchanged: preserve existing geometry without geocoding
+            updateQuery = { $set: updatedData };
+        }
+
+        const updatedListing = await Listing.findByIdAndUpdate(
+            id,
+            updateQuery,
+            { runValidators: true }
+        );
+        if (!updatedListing) {
+            const err = new Error("Listing not found");
+            err.status = 404;
+            return next(err);
+        }
+        res.redirect(`/listings/${id}`);
+    } catch (err) {
+        next(err);
     }
-    res.redirect(`/listings/${id}`);
 };
 
 const destroyListing = async (req, res, next) => {
