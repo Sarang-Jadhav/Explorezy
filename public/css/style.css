@@ -285,3 +285,34 @@ body{
   transform: scale(1.05);
   transition: 0.3s ease;
 }
+
+/* Individual Listing Map (Phase 6C) */
+.listing-map-section {
+  margin-top: 1.5rem;
+}
+
+.listing-map {
+  height: 350px;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #dee2e6;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.listing-map-unavailable {
+  border-radius: 0.75rem;
+  border: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+.listing-map-popup strong {
+  font-size: 0.95rem;
+  color: #222222;
+}
+
+@media (max-width: 576px) {
+  .listing-map {
+    height: 280px;
+  }
+}

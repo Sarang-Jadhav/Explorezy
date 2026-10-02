@@ -1,4 +1,10 @@
 <% layout("/layouts/boilerplate") %>
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+/>
 <div class="row">
     <div class="col-8 offset-3 mt-3">
 
@@ -34,6 +40,47 @@
         </form>
     </div>
 <% } %>
+
+<%/* ── Individual Listing Map Section (Phase 6C) ────────────────────── */%>
+<%
+    const hasCoordinates = Boolean(
+        listing.geometry &&
+        Array.isArray(listing.geometry.coordinates) &&
+        listing.geometry.coordinates.length === 2 &&
+        Number.isFinite(Number(listing.geometry.coordinates[0])) &&
+        Number.isFinite(Number(listing.geometry.coordinates[1])) &&
+        Number(listing.geometry.coordinates[0]) >= -180 &&
+        Number(listing.geometry.coordinates[0]) <= 180 &&
+        Number(listing.geometry.coordinates[1]) >= -90 &&
+        Number(listing.geometry.coordinates[1]) <= 90
+    );
+%>
+<section class="listing-map-section col-8 offset-3 mb-4">
+    <hr>
+    <h4 class="mb-3">Where you'll be</h4>
+    <p class="text-muted mb-2">
+        <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i><%= listing.location %>, <%= listing.country %>
+    </p>
+
+    <% if (hasCoordinates) { %>
+        <div
+            id="listing-map"
+            class="listing-map"
+            data-lat="<%= listing.geometry.coordinates[1] %>"
+            data-lng="<%= listing.geometry.coordinates[0] %>"
+            data-title="<%= listing.title %>"
+            data-location="<%= listing.location %>"
+            data-country="<%= listing.country %>"
+            role="region"
+            aria-label="Map showing location of <%= listing.title %>"
+        ></div>
+    <% } else { %>
+        <div class="listing-map-unavailable p-4 text-center text-muted">
+            <i class="fa-solid fa-map-location-dot fs-2 mb-2 d-block text-secondary" aria-hidden="true"></i>
+            <p class="mb-0 fw-medium">Map location is currently unavailable.</p>
+        </div>
+    <% } %>
+</section>
 
 <div class="col-8 offset-3 mb-4">
     <hr>
@@ -243,5 +290,76 @@
                 }
             });
         });
+    })();
+</script>
+
+<%/* ── Page-specific script: Leaflet map initialization (Phase 6C) ─────────
+     Loads Leaflet 1.9.4 from CDN and initializes an interactive OpenStreetMap
+     centered on the listing's coordinates. Safely reads data attributes to
+     prevent script injection / XSS.
+  ──────────────────────────────────────────────────────────────────────── */%>
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
+<script>
+    (() => {
+        const mapEl = document.getElementById("listing-map");
+        if (!mapEl || typeof L === "undefined") return;
+
+        const rawLat = parseFloat(mapEl.dataset.lat);
+        const rawLng = parseFloat(mapEl.dataset.lng);
+
+        if (
+            !Number.isFinite(rawLat) ||
+            !Number.isFinite(rawLng) ||
+            rawLat < -90 ||
+            rawLat > 90 ||
+            rawLng < -180 ||
+            rawLng > 180
+        ) {
+            return;
+        }
+
+        const title = mapEl.dataset.title || "";
+        const location = mapEl.dataset.location || "";
+        const country = mapEl.dataset.country || "";
+
+        // Initialize Leaflet map centered at [latitude, longitude]
+        const map = L.map(mapEl, {
+            scrollWheelZoom: false
+        }).setView([rawLat, rawLng], 12);
+
+        // Add OpenStreetMap tile layer with required attribution
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Add marker for listing location
+        const marker = L.marker([rawLat, rawLng]).addTo(map);
+
+        // Build popup content safely using DOM APIs (avoids raw HTML injection)
+        const popupContent = document.createElement("div");
+        popupContent.className = "listing-map-popup";
+
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = title;
+        popupContent.appendChild(titleEl);
+
+        if (location || country) {
+            const locEl = document.createElement("p");
+            locEl.className = "text-muted small mb-0 mt-1";
+            locEl.textContent = [location, country].filter(Boolean).join(", ");
+            popupContent.appendChild(locEl);
+        }
+
+        const noteEl = document.createElement("small");
+        noteEl.className = "text-secondary d-block mt-1";
+        noteEl.textContent = "Exact location provided after booking";
+        popupContent.appendChild(noteEl);
+
+        marker.bindPopup(popupContent);
     })();
 </script>
