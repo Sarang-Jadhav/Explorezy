@@ -37,6 +37,8 @@
 
 <div class="col-8 offset-3 mb-4">
     <hr>
+    <h4>Reviews &nbsp; <% if (reviewCount > 0) { %>★ <%= averageRating %> / 5 · <%= reviewCount %> <%= reviewCount === 1 ? "review" : "reviews" %><% } else { %>No reviews yet<% } %></h4>
+    <br>
     <% const isListingOwner = Boolean(currentUser && listing.owner && listing.owner._id.equals(currentUser._id)); %>
 
     <% if (!currentUser) { %>

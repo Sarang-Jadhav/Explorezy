@@ -34,7 +34,32 @@ const showListing = async (req, res, next) => {
             );
         }
 
-        res.render("listings/show.ejs", { listing, reviews, hasReviewed });
+        const validRatings = reviews.filter(
+            (review) =>
+                Number.isFinite(review.rating) &&
+                review.rating >= 1 &&
+                review.rating <= 5
+        );
+
+        const reviewCount = validRatings.length;
+
+        const averageRating =
+            reviewCount > 0
+                ? (
+                    validRatings.reduce(
+                        (sum, review) => sum + review.rating,
+                        0
+                    ) / reviewCount
+                  ).toFixed(1)
+                : null;
+
+        res.render("listings/show.ejs", {
+            listing,
+            reviews,
+            hasReviewed,
+            reviewCount,
+            averageRating
+        });
     } catch (err) {
         next(err);
     }
