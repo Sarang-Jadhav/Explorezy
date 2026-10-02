@@ -37,69 +37,164 @@
 
 <div class="col-8 offset-3 mb-4">
     <hr>
-    <h4>Reviews &nbsp; <% if (reviewCount > 0) { %>★ <%= averageRating %> / 5 · <%= reviewCount %> <%= reviewCount === 1 ? "review" : "reviews" %><% } else { %>No reviews yet<% } %></h4>
-    <br>
+
+    <%
+        /* ── Aggregate Star Calculation ─────────────────────────────────────
+           averageRating is a one-decimal string like "4.3" from the controller.
+           Round to nearest 0.5 for visual star display only; the exact numeric
+           value is still shown in text. Controller logic is unchanged.
+        ──────────────────────────────────────────────────────────────────── */
+        const aggRounded = reviewCount > 0 ? Math.round(Number(averageRating) * 2) / 2 : 0;
+        const aggFull    = Math.floor(aggRounded);
+        const aggHalf    = aggRounded % 1 === 0.5;
+        const aggEmpty   = 5 - aggFull - (aggHalf ? 1 : 0);
+    %>
+
+    <%/* ── Section title ────────────────────────────────────────────────── */%>
+    <h4 class="mb-3">Guest Reviews</h4>
+
+    <%/* ── Aggregate summary block ──────────────────────────────────────── */%>
+    <% if (reviewCount > 0) { %>
+        <div class="review-summary mb-4">
+            <p class="text-muted small mb-1">Average Rating</p>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span aria-hidden="true" class="review-summary__stars">
+                    <% for (let i = 0; i < aggFull; i++) { %><i class="fa-solid fa-star text-warning"></i><% } %>
+                    <% if (aggHalf) { %><i class="fa-solid fa-star-half-stroke text-warning"></i><% } %>
+                    <% for (let i = 0; i < aggEmpty; i++) { %><i class="fa-regular fa-star text-warning"></i><% } %>
+                </span>
+                <span class="visually-hidden">Rated <%= averageRating %> out of 5</span>
+                <strong><%= averageRating %> / 5</strong>
+            </div>
+            <p class="text-muted small mb-0">Based on <%= reviewCount %> <%= reviewCount === 1 ? "review" : "reviews" %></p>
+        </div>
+    <% } else { %>
+        <p class="text-muted mb-4">
+            No reviews yet.<br>
+            <small>Be the first to share your experience.</small>
+        </p>
+    <% } %>
+
+    <%/* ── Submission / status area (Phase 5F) ─────────────────────────── */%>
     <% const isListingOwner = Boolean(currentUser && listing.owner && listing.owner._id.equals(currentUser._id)); %>
 
     <% if (!currentUser) { %>
-        <h4>Leave a Review</h4>
+        <%/* State 1: logged out */%>
+        <h5 class="mb-2">Leave a Review</h5>
         <p class="text-muted">Want to leave a review? <a href="/login" class="text-decoration-none">Log in</a></p>
+
     <% } else if (isListingOwner) { %>
-        <h4>Leave a Review</h4>
+        <%/* State 2: listing owner */%>
+        <h5 class="mb-2">Leave a Review</h5>
         <p class="text-muted">You cannot review your own listing.</p>
+
     <% } else if (hasReviewed) { %>
-        <h4>Leave a Review</h4>
+        <%/* State 3: already reviewed */%>
+        <h5 class="mb-2">Share Your Experience</h5>
         <p class="text-muted">You have already reviewed this listing.</p>
+
     <% } else { %>
-        <h4>Leave a Review</h4>
-        <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation mb-4">
+        <%/* State 4: eligible user — show clickable-star form */%>
+        <h5 class="mb-3">Share Your Experience</h5>
+        <form
+            action="/listings/<%= listing._id %>/reviews"
+            method="POST"
+            novalidate
+            class="needs-validation mb-4"
+        >
+            <%/* ── Star rating input ───────────────────────────────────── */%>
             <div class="mb-3">
-                <label for="rating" class="form-label">Rating</label>
-                <select
-                    name="review[rating]"
-                    id="rating"
-                    class="form-select"
-                    required
+                <label class="form-label fw-medium d-block">Your Rating</label>
+                <div
+                    class="star-rating-input"
+                    role="radiogroup"
+                    aria-label="Rating"
                 >
-                    <option value="" selected disabled>Select a rating</option>
-                    <option value="1">1 / 5</option>
-                    <option value="2">2 / 5</option>
-                    <option value="3">3 / 5</option>
-                    <option value="4">4 / 5</option>
-                    <option value="5">5 / 5</option>
-                </select>
+                    <%
+                        /* Rendered 5 → 1 (right-to-left) because the CSS
+                           sibling selector (~) technique requires reverse DOM order
+                           to colour all stars from hovered/checked up to star 5. */
+                    %>
+                    <% for (let val = 5; val >= 1; val--) { %>
+                        <input
+                            type="radio"
+                            name="review[rating]"
+                            id="star<%= val %>"
+                            value="<%= val %>"
+                            class="star-rating-input__radio visually-hidden"
+                            required
+                        >
+                        <label
+                            for="star<%= val %>"
+                            class="star-rating-input__label"
+                            title="<%= val %> out of 5"
+                        >
+                            <i class="fa-solid fa-star" aria-hidden="true"></i>
+                            <span class="visually-hidden"><%= val %> star</span>
+                        </label>
+                    <% } %>
+                </div>
+                <small id="rating-feedback" class="text-muted d-block mt-1"></small>
                 <div class="invalid-feedback">Please select a rating.</div>
             </div>
+
+            <%/* ── Comment textarea ───────────────────────────────────── */%>
             <div class="mb-3">
-                <label for="comment" class="form-label">Comments</label>
+                <label for="comment" class="form-label fw-medium">Your Review</label>
                 <textarea
                     name="review[comment]"
                     id="comment"
-                    cols="30"
-                    rows="3"
+                    rows="4"
                     class="form-control"
-                    placeholder="Share your experience..."
+                    placeholder="Tell others about your experience..."
                     required
                 ></textarea>
                 <div class="invalid-feedback">Please enter a review comment.</div>
             </div>
-            <button type="submit" class="btn btn-outline-dark">Submit Review</button>
+
+            <button type="submit" class="btn btn-dark">Submit Review</button>
         </form>
     <% } %>
 
+    <%/* ── All Reviews list ─────────────────────────────────────────────── */%>
     <hr>
-    <h4>All Reviews</h4>
+    <h5 class="mb-3">All Reviews</h5>
     <% if (!reviews || reviews.length === 0) { %>
         <p class="text-muted">No reviews yet.</p>
     <% } else { %>
-        <div class="row">
+        <div class="row g-3">
             <% reviews.forEach((review) => { %>
-                <div class="card col-5 ms-3 mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title"><%= review.author && review.author.username ? review.author.username : "Anonymous User" %></h5>
-                        <p class="card-text">Rating: <%= review.rating %>/5</p>
-                        <p class="card-text"><%= review.comment %></p>
-                        <p class="card-text text-muted small"><%= review.createdAt ? review.createdAt.toLocaleDateString("en-IN") : "" %></p>
+                <div class="review-card col-12 col-md-6 mb-3">
+
+                    <%/* ── Author name ─────────────────────────────────── */%>
+                    <h6 class="fw-semibold mb-1">
+                        <%= review.author && review.author.username ? review.author.username : "Anonymous User" %>
+                    </h6>
+
+                    <%/* ── Stars + numeric rating on one line ─────────── */%>
+                    <div
+                        class="d-flex align-items-center gap-2 mb-2"
+                        aria-label="Rating: <%= review.rating %> out of 5"
+                    >
+                        <span aria-hidden="true">
+                            <% for (let i = 1; i <= 5; i++) { %>
+                                <i
+                                    class="fa-<%= i <= review.rating ? 'solid' : 'regular' %> fa-star text-warning"
+                                    aria-hidden="true"
+                                ></i>
+                            <% } %>
+                        </span>
+                        <small class="text-muted"><%= review.rating %> / 5</small>
+                    </div>
+
+                    <%/* ── Comment ────────────────────────────────────── */%>
+                    <p class="mb-3"><%= review.comment %></p>
+
+                    <%/* ── Date + Delete row ──────────────────────────── */%>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <%= review.createdAt ? review.createdAt.toLocaleDateString("en-IN") : "" %>
+                        </small>
                         <% if (
                             currentUser &&
                             review.author &&
@@ -114,14 +209,39 @@
                                 action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
                                 class="d-inline"
                             >
-                                <button type="submit" class="btn btn-sm btn-dark">
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    aria-label="Delete review by <%= review.author && review.author.username ? review.author.username : 'this user' %>"
+                                >
                                     Delete
                                 </button>
                             </form>
                         <% } %>
                     </div>
+
                 </div>
             <% }); %>
         </div>
     <% } %>
 </div>
+
+<%/* ── Page-specific script: rating feedback text ─────────────────────────
+     This only runs on the listing show page. It updates the small feedback
+     text ("3 out of 5") when a star is selected. The radio input remains
+     the actual form control — JS never sets the submitted value.
+  ──────────────────────────────────────────────────────────────────────── */%>
+<script>
+    (() => {
+        const starInputs     = document.querySelectorAll(".star-rating-input__radio");
+        const ratingFeedback = document.getElementById("rating-feedback");
+
+        starInputs.forEach((input) => {
+            input.addEventListener("change", () => {
+                if (ratingFeedback) {
+                    ratingFeedback.textContent = `${input.value} out of 5`;
+                }
+            });
+        });
+    })();
+</script>
