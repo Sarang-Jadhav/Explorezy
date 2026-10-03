@@ -1,0 +1,74 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row mt-4 mb-5">
+    <div class="col-12 col-md-8 offset-md-2 col-lg-6 offset-lg-3">
+        <% if (error && error.length) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (success && success.length) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="me-3">
+                        <% if (user.avatar) { %>
+                            <img src="<%= user.avatar %>" alt="Profile Avatar" class="rounded-circle object-fit-cover" style="width: 64px; height: 64px;">
+                        <% } else { %>
+                            <span class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                                <i class="fa-regular fa-user"></i>
+                            </span>
+                        <% } %>
+                    </div>
+                    <div>
+                        <h2 class="card-title h4 mb-1"><%= user.displayName || user.username %></h2>
+                        <p class="text-muted mb-0">Explorezy Member</p>
+                    </div>
+                </div>
+
+                <hr class="my-3 text-muted opacity-25">
+
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Username</label>
+                        <p class="fs-6 fw-medium text-dark mb-0"><%= user.username %></p>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Email Address</label>
+                        <p class="fs-6 fw-medium text-dark mb-0"><%= user.email %></p>
+                    </div>
+                    <% if (user.createdAt) { %>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Member Since</label>
+                            <p class="fs-6 fw-medium text-dark mb-0">
+                                <%= new Date(user.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) %>
+                            </p>
+                        </div>
+                    <% } %>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Account Status</label>
+                        <p class="fs-6 fw-medium text-success mb-0">
+                            <i class="fa-solid fa-circle-check me-1"></i>Active
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-2 d-flex flex-wrap gap-2">
+                    <a href="/listings" class="btn btn-dark">
+                        <i class="fa-regular fa-compass me-1"></i>Explore Listings
+                    </a>
+                    <a href="/listings/new" class="btn btn-outline-dark">
+                        <i class="fa-solid fa-plus me-1"></i>Host a Place
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -110,10 +110,21 @@ const logout = (req, res, next) => {
     });
 };
 
+const renderProfile = async (req, res, next) => {
+    try {
+        const user = req.user;
+        res.render("users/profile.ejs", { user });
+    } catch (err) {
+        next(err);
+    }
+};
+
 module.exports = {
     renderSignupForm,
     signup,
     renderLoginForm,
     login,
     logout,
+    renderProfile,
 };
+
