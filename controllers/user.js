@@ -1,4 +1,5 @@
 const User = require("../models/user.js");
+const Listing = require("../models/listing.js");
 const bcrypt = require("bcryptjs");
 
 const getSafeReturnTo = (req) => {
@@ -113,7 +114,8 @@ const logout = (req, res, next) => {
 const renderProfile = async (req, res, next) => {
     try {
         const user = req.user;
-        res.render("users/profile.ejs", { user });
+        const listings = await Listing.find({ owner: req.user._id }).sort({ _id: -1 });
+        res.render("users/profile.ejs", { user, listings });
     } catch (err) {
         next(err);
     }
