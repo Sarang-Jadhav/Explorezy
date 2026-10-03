@@ -90,11 +90,11 @@
 
     <!-- Listings Grid or Empty State -->
     <% if (allListings && allListings.length > 0) { %>
-        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
             <% for(let listing of allListings){ %>
             <a href="/listings/<%= listing._id %>" class="listing-link listing-card">
                 <div class="card col">
-                    <img src="<%= (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1625505826533-5c80aca7d157?auto=format&fit=crop&w=800&q=60' %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
+                    <img src="<%= (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1625505826533-5c80aca7d157?auto=format&fit=crop&w=800&q=60' %>" class="card-img-top" alt="<%= listing.title %>" style="height: 20rem;">
                     <div class="card-img-overlay"><%= listing.location %>, <%= listing.country %></div>
                     <div class="card-body">
                         <p class="card-text">

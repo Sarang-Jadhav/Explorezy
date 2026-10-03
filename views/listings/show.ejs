@@ -12,7 +12,7 @@
     <h3>Listing Details : </h3>
 </div>
     <div class="card col-6 offset-3">
-        <img src="<%= (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1625505826533-5c80aca7d157?auto=format&fit=crop&w=800&q=60' %>" class="card-img-top show-img" alt="listing_image">
+        <img src="<%= (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1625505826533-5c80aca7d157?auto=format&fit=crop&w=800&q=60' %>" class="card-img-top show-img" alt="<%= listing.title %>">
         <div class="card-body">
             <p class="card-text">
                 <% if (listing.owner) { %>
