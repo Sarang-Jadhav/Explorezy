@@ -1,61 +1,153 @@
 <% layout("/layouts/boilerplate") %>
-<body>
-    <h3 class="indexh3">All Listings</h3>
-    <!-- <form method="GET" action="/listings/new">
-        <button>Create New Listing</button>
-    </form> -->
-    <div class="search-container">
-        <input 
-            type="text" 
-            id="searchInput" 
-            placeholder="🔍 Search by location..." 
-            class="form-control search-box"
-        />
-    </div>
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-        <% for(let listing of allListings){ %>
-        <a href="/listings/<%= listing._id %>" class="listing-link listing-card" data-location="<%= listing.location.toLowerCase() %>">
 
-        <div class="card col">
-                <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
-                <div class="card-img-overlay"><%= listing.location %>,<%= listing.country %></div>
-                <div class="card-body">
-                    <p class="card-text">
-                        <b><%= listing.title %></b> <br>
-                        &#8377;<%= listing.price.toLocaleString("en-In") %>/night
-                    </p>
-                </div>
-            </div>
-        </a>
+<div class="listings-index-container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h3 class="indexh3 mb-0">All Listings</h3>
+        <% if (totalListings > 0) { %>
+            <span class="text-muted small">
+                Showing <%= allListings.length %> of <%= totalListings %> <%= totalListings === 1 ? 'listing' : 'listings' %>
+            </span>
         <% } %>
     </div>
-    <p id="noResults" style="display:none; text-align:center; font-weight:600;">
-        No listings found 😔
-    </p>
 
-    <script>
-        const searchInput = document.getElementById("searchInput");
-        const cards = document.querySelectorAll(".listing-card");
-        const noResults = document.getElementById("noResults");
+    <!-- Search & Filters Form -->
+    <form method="GET" action="/listings" class="filter-card mb-4 p-3 border rounded-4 bg-light shadow-sm" id="filterForm">
+        <div class="row g-2 align-items-center">
+            <!-- Search Keyword -->
+            <div class="col-12 col-lg-4 col-md-12">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        name="q" 
+                        id="searchInput" 
+                        value="<%= q %>" 
+                        placeholder="Search title, city, country..." 
+                        class="form-control border-start-0 ps-0"
+                        aria-label="Search listings by title, city, or country"
+                    />
+                </div>
+            </div>
 
-        searchInput.addEventListener("keyup", () => {
-            const value = searchInput.value.toLowerCase();
-            let visible = 0;
+            <!-- Min Price -->
+            <div class="col-6 col-lg-2 col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted">&#8377;</span>
+                    <input 
+                        type="number" 
+                        name="minPrice" 
+                        id="minPrice" 
+                        value="<%= minPrice %>" 
+                        placeholder="Min price" 
+                        min="0" 
+                        class="form-control"
+                        aria-label="Minimum price"
+                    />
+                </div>
+            </div>
 
-            cards.forEach(card => {
-            const location = card.getAttribute("data-location");
+            <!-- Max Price -->
+            <div class="col-6 col-lg-2 col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted">&#8377;</span>
+                    <input 
+                        type="number" 
+                        name="maxPrice" 
+                        id="maxPrice" 
+                        value="<%= maxPrice %>" 
+                        placeholder="Max price" 
+                        min="0" 
+                        class="form-control"
+                        aria-label="Maximum price"
+                    />
+                </div>
+            </div>
 
-            if (location.includes(value)) {
-                card.style.display = "";
-                visible++;
-            } else {
-                card.style.display = "none";
-            }
-            });
+            <!-- Sort By Price -->
+            <div class="col-12 col-lg-2 col-md-3">
+                <select name="sort" id="sortSelect" class="form-select" aria-label="Sort by price">
+                    <option value="">Sort: Default</option>
+                    <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+                    <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+                </select>
+            </div>
 
-            noResults.style.display = visible === 0 ? "block" : "none";
-        });
-    </script>
-</body>
+            <!-- Action Buttons -->
+            <div class="col-12 col-lg-2 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark flex-grow-1 filter-submit-btn">
+                    <i class="fa-solid fa-filter me-1"></i> Filter
+                </button>
+                <% if (hasActiveFilters) { %>
+                    <a href="/listings" class="btn btn-outline-secondary" title="Clear all filters" id="clearFiltersBtn">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                <% } %>
+            </div>
+        </div>
+    </form>
 
+    <!-- Listings Grid or Empty State -->
+    <% if (allListings && allListings.length > 0) { %>
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+            <% for(let listing of allListings){ %>
+            <a href="/listings/<%= listing._id %>" class="listing-link listing-card">
+                <div class="card col">
+                    <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
+                    <div class="card-img-overlay"><%= listing.location %>, <%= listing.country %></div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            <b><%= listing.title %></b> <br>
+                            &#8377;<%= listing.price.toLocaleString("en-In") %>/night
+                        </p>
+                    </div>
+                </div>
+            </a>
+            <% } %>
+        </div>
 
+        <!-- Pagination -->
+        <% if (totalPages > 1) { %>
+            <nav aria-label="Listings pagination" class="mt-4 mb-5">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="<%= getPageUrl(currentPage - 1) %>" aria-label="Previous" <% if (currentPage <= 1) { %>tabindex="-1" aria-disabled="true"<% } %>>
+                            &laquo; Prev
+                        </a>
+                    </li>
+                    <% for(let p = 1; p <= totalPages; p++) { %>
+                        <li class="page-item <%= p === currentPage ? 'active' : '' %>" <% if (p === currentPage) { %>aria-current="page"<% } %>>
+                            <a class="page-link" href="<%= getPageUrl(p) %>"><%= p %></a>
+                        </li>
+                    <% } %>
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="<%= getPageUrl(currentPage + 1) %>" aria-label="Next" <% if (currentPage >= totalPages) { %>tabindex="-1" aria-disabled="true"<% } %>>
+                            Next &raquo;
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        <% } %>
+    <% } else { %>
+        <!-- No Results Found State -->
+        <div class="no-results-card text-center py-5 my-4 border rounded-4 bg-light shadow-sm" id="noResults">
+            <div class="mb-3">
+                <i class="fa-regular fa-compass fa-3x text-muted"></i>
+            </div>
+            <h4 class="fw-semibold mb-2">No listings found</h4>
+            <p class="text-muted mb-3">
+                <% if (hasActiveFilters) { %>
+                    We couldn't find any listings matching your search or filter criteria.
+                <% } else { %>
+                    There are currently no listings available.
+                <% } %>
+            </p>
+            <% if (hasActiveFilters) { %>
+                <a href="/listings" class="btn btn-dark">
+                    <i class="fa-solid fa-rotate-left me-1"></i> View All Listings
+                </a>
+            <% } %>
+        </div>
+    <% } %>
+</div>

@@ -2,9 +2,103 @@ const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
 const { geocodeListing } = require("../utils/geocode.js");
 
+function escapeRegex(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 const index = async (req, res, next) => {
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs", { allListings });
+    try {
+        const { q, minPrice, maxPrice, sort } = req.query;
+        const filter = {};
+
+        // 1. Search across title, location, and country with case-insensitive escaped regex
+        const searchStr = typeof q === "string" ? q.trim() : "";
+        if (searchStr.length > 0) {
+            const escaped = escapeRegex(searchStr);
+            const searchRegex = new RegExp(escaped, "i");
+            filter.$or = [
+                { title: searchRegex },
+                { location: searchRegex },
+                { country: searchRegex }
+            ];
+        }
+
+        // 2. Price filtering (minPrice and maxPrice must be finite numbers >= 0)
+        const priceFilter = {};
+        const minVal = minPrice !== undefined && minPrice !== "" ? Number(minPrice) : NaN;
+        const maxVal = maxPrice !== undefined && maxPrice !== "" ? Number(maxPrice) : NaN;
+
+        if (Number.isFinite(minVal) && minVal >= 0) {
+            priceFilter.$gte = minVal;
+        }
+        if (Number.isFinite(maxVal) && maxVal >= 0) {
+            priceFilter.$lte = maxVal;
+        }
+        if (Object.keys(priceFilter).length > 0) {
+            filter.price = priceFilter;
+        }
+
+        // 3. Price sorting
+        let sortOption = { _id: -1 };
+        if (sort === "price_asc") {
+            sortOption = { price: 1, _id: -1 };
+        } else if (sort === "price_desc") {
+            sortOption = { price: -1, _id: -1 };
+        }
+
+        // 4. Pagination (9 listings per page)
+        const PAGE_SIZE = 9;
+        let currentPage = parseInt(req.query.page, 10);
+        if (!Number.isInteger(currentPage) || currentPage < 1) {
+            currentPage = 1;
+        }
+
+        const totalListings = await Listing.countDocuments(filter);
+        const totalPages = Math.ceil(totalListings / PAGE_SIZE) || 1;
+
+        if (totalListings > 0 && currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const skip = (currentPage - 1) * PAGE_SIZE;
+        const allListings = await Listing.find(filter)
+            .sort(sortOption)
+            .skip(skip)
+            .limit(PAGE_SIZE);
+
+        // Helper to preserve active query parameters across pagination links
+        const getPageUrl = (targetPage) => {
+            const params = new URLSearchParams();
+            if (searchStr) params.set("q", searchStr);
+            if (minPrice !== undefined && minPrice !== "") params.set("minPrice", minPrice);
+            if (maxPrice !== undefined && maxPrice !== "") params.set("maxPrice", maxPrice);
+            if (sort) params.set("sort", sort);
+            params.set("page", targetPage);
+            return `/listings?${params.toString()}`;
+        };
+
+        const hasActiveFilters = Boolean(
+            searchStr ||
+            (minPrice !== undefined && minPrice !== "") ||
+            (maxPrice !== undefined && maxPrice !== "") ||
+            sort
+        );
+
+        res.render("listings/index.ejs", {
+            allListings,
+            q: searchStr,
+            minPrice: minPrice !== undefined ? minPrice : "",
+            maxPrice: maxPrice !== undefined ? maxPrice : "",
+            sort: sort || "",
+            currentPage,
+            totalPages,
+            totalListings,
+            hasActiveFilters,
+            getPageUrl
+        });
+    } catch (err) {
+        next(err);
+    }
 };
 
 const renderNewForm = (req, res, next) => {
