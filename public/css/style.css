@@ -20,77 +20,293 @@ body {
     flex: 1;
 }
 
-/* Navbar */
+/* ── Navbar Base ── */
 .navbar {
-    min-height: 5rem;
+    min-height: 4.5rem;
     background-color: #ffffff;
-    box-shadow: 0 1px 12px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
+    box-shadow: 0 1px 10px rgba(0, 0, 0, 0.06);
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .fa-compass {
-    color: #ff385c;
-    font-size: 2rem;
-    margin-left: 0.5rem;
+    color: var(--theme-color);
+    font-size: 1.75rem;
+    margin-left: 0.25rem;
 }
 
-.nav-link {
-    color: #222222 !important;
-    margin-left: 1.5rem;
+/* ── Primary Navigation: Explore (Group 2) ── */
+.nav-explore-link {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--dark-color) !important;
+    padding: 0.45rem 0.85rem;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-explore-link:hover {
+    color: var(--theme-color) !important;
+}
+
+/* ── Right-Side Actions (Group 3) ── */
+.nav-host-link {
+    font-size: 0.9rem;
     font-weight: 500;
-    transition: all 0.25s ease;
+    color: var(--dark-color) !important;
+    padding: 0.42rem 0.85rem;
+    border-radius: 1.5rem;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    white-space: nowrap;
 }
 
-.nav-link:hover {
-    transform: translateY(-1px);
+.nav-host-link:hover {
+    color: var(--dark-color) !important;
+    background-color: rgba(0, 0, 0, 0.04);
 }
 
-/* Responsive Navbar */
+.nav-login-link {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--dark-color) !important;
+    padding: 0.42rem 0.85rem;
+    border-radius: 1.5rem;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-login-link:hover {
+    color: var(--theme-color) !important;
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+/* Always-visible compact accent button */
+.nav-signup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #ffffff !important;
+    background-color: var(--theme-color);
+    padding: 0.38rem 0.95rem;
+    border-radius: 1.5rem;
+    text-decoration: none;
+    border: 1px solid var(--theme-color);
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-signup-btn:hover {
+    background-color: var(--theme-hover);
+    border-color: var(--theme-hover);
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(255, 56, 92, 0.25);
+}
+
+/* ── User Control: [ D  demo  ˅ ] (Single chevron, no hamburger, no duplicate caret) ── */
+.nav-user-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.28rem 0.75rem 0.28rem 0.35rem;
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+    background: #ffffff;
+    color: var(--dark-color);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+/* Strictly suppress any potential default Bootstrap dropdown caret */
+.nav-user-control::after {
+    display: none !important;
+    content: none !important;
+}
+
+.nav-user-control:hover,
+.nav-user-control:focus-visible {
+    border-color: #b0b0b0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    outline: none;
+}
+
+.nav-user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 50%;
+    background: var(--theme-color);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: 0;
+    line-height: 1;
+}
+
+.nav-user-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--dark-color);
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-user-chevron {
+    font-size: 0.68rem;
+    color: var(--muted-color);
+    transition: transform 0.2s ease;
+    margin-left: 0.1rem;
+}
+
+.nav-user-control[aria-expanded="true"] .nav-user-chevron {
+    transform: rotate(180deg);
+}
+
+/* ── Account Dropdown Menu ── */
+.nav-account-menu {
+    border: 1px solid var(--border-color);
+    border-radius: 0.85rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 0.4rem 0;
+    min-width: 200px;
+    margin-top: 0.5rem !important;
+    overflow: hidden;
+}
+
+.nav-account-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 1rem 0.5rem;
+}
+
+.nav-account-avatar-lg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--theme-color);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.nav-account-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.nav-account-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--dark-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-account-status {
+    font-size: 0.72rem;
+    color: var(--muted-color);
+}
+
+.nav-account-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--dark-color) !important;
+    padding: 0.55rem 1rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+}
+
+.nav-account-item i {
+    width: 1rem;
+    text-align: center;
+    color: var(--muted-color);
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+}
+
+.nav-account-item:hover {
+    background-color: #f7f7f7 !important;
+    color: var(--dark-color) !important;
+}
+
+.nav-account-item:hover i {
+    color: var(--theme-color);
+}
+
+.nav-account-logout {
+    color: var(--theme-color) !important;
+}
+
+.nav-account-logout i {
+    color: var(--theme-color) !important;
+}
+
+.nav-account-logout:hover {
+    background-color: #fff0f3 !important;
+    color: var(--theme-hover) !important;
+}
+
+/* ── Responsive Navbar ── */
 @media (max-width: 767.98px) {
     .navbar {
-        min-height: 4.5rem;
-        padding-top: 0.75rem;
-        padding-bottom: 0.75rem;
+        min-height: 4rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
     }
-    .navbar-nav .nav-link {
-        margin-left: 0 !important;
-        padding: 0.6rem 0.5rem;
-    }
-    .navbar-nav.ms-auto {
+
+    .navbar-collapse {
         padding-top: 0.75rem;
+        padding-bottom: 0.5rem;
         border-top: 1px solid #f0f0f0;
         margin-top: 0.5rem;
     }
-}
 
-/* Navbar link hover & active effect */
-.navbar-nav .nav-link {
-    position: relative;
-    transition: color 0.3s ease;
-}
+    .nav-explore-link,
+    .nav-host-link,
+    .nav-login-link {
+        padding: 0.5rem 0;
+        display: block;
+    }
 
-.navbar-nav .nav-link:hover {
-    color: #ff385c !important;
-}
+    .nav-signup-btn {
+        margin-top: 0.35rem;
+        display: inline-flex;
+    }
 
-.navbar-nav a.nav-link:not(.pe-none)::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    width: 0%;
-    height: 2px;
-    background-color: #ff385c;
-    transition: width 0.25s ease;
-}
-
-.navbar-nav a.nav-link:not(.pe-none):hover::after {
-    width: 100%;
-}
-
-.navbar-nav .nav-link.active {
-    color: #ff385c !important;
-    font-weight: 600;
+    .nav-user-control {
+        margin-top: 0.35rem;
+    }
 }
 
 /* Brand name */

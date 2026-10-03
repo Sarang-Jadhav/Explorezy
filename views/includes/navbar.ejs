@@ -1,35 +1,116 @@
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand brand-logo" href="/listings">
-      <i class="fa-regular fa-compass"></i>
-      <span>Explorezy</span>
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/">Home</a>
-        <a class="nav-link" href="/listings">All Listings</a>
-        <a class="nav-link" href="/listings/new">Add new Listing</a>
-      </div>
-      <div class="navbar-nav ms-auto align-items-md-center">
-        <% if (!currentUser) { %>
-          <a class="nav-link" href="/signup">Sign Up</a>
-          <a class="nav-link" href="/login">Login</a>
-          <% } else { %>
-            <a class="nav-link" href="/users/profile">Profile</a>
-            <span class="nav-link text-secondary fw-semibold pe-none">
-              <i class="fa-regular fa-user me-1"></i>
-              <%= currentUser.username %>
-            </span>
-            <form action="/logout" method="POST" class="d-inline">
-              <button type="submit" class="btn nav-link border-0 bg-transparent">
-                Log Out
-              </button>
-            </form>
-            <% } %>
-      </div>
-    </div>
+<nav class="navbar navbar-expand-md sticky-top" id="main-navbar" aria-label="Main navigation">
+  <div class="container-fluid px-3 px-md-4">
+
+    <% /* ── Group 1: Brand (Left) ── */%>
+      <a class="navbar-brand brand-logo" href="/listings" aria-label="Explorezy home">
+        <i class="fa-regular fa-compass" aria-hidden="true"></i>
+        <span>Explorezy</span>
+      </a>
+
+      <% /* ── Mobile toggler ── */%>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+          data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <% /* ── Collapsible content ── */%>
+          <div class="collapse navbar-collapse" id="navMain">
+
+            <% /* ── Group 2: Primary Navigation (Near Left) ── */%>
+              <ul class="navbar-nav me-auto align-items-md-center">
+                <li class="nav-item">
+                  <a class="nav-link nav-explore-link" href="/listings">All Destinations</a>
+                </li>
+              </ul>
+
+              <% /* ── Group 3: Right-Side Actions (Host + Account / Auth) ── */%>
+                <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
+                  <li class="nav-item">
+                    <a class="nav-link nav-host-link" href="/listings/new">Host your place</a>
+                  </li>
+
+                  <% if (!currentUser) { %>
+                    <% /* Logged-out actions */%>
+                      <li class="nav-item">
+                        <a class="nav-link nav-login-link" href="/login">Log in</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-signup-btn" href="/signup">Sign up</a>
+                      </li>
+
+                      <% } else { %>
+                        <% /* Logged-in: [ D demo ˅ ] with exactly ONE chevron, NO hamburger */%>
+                          <li class="nav-item dropdown">
+                            <button class="nav-user-control" id="accountDropdown" type="button"
+                              data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"
+                              aria-label="Account menu for <%= currentUser.username %>">
+                              <span class="nav-user-avatar" aria-hidden="true">
+                                <%= currentUser.username.charAt(0).toUpperCase() %>
+                              </span>
+                              <span class="nav-user-name">
+                                <%= currentUser.username %>
+                              </span>
+                              <i class="fa-solid fa-chevron-down nav-user-chevron" aria-hidden="true"></i>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end nav-account-menu"
+                              aria-labelledby="accountDropdown">
+
+                              <% /* Dropdown header */%>
+                                <li class="nav-account-header">
+                                  <span class="nav-account-avatar-lg" aria-hidden="true">
+                                    <%= currentUser.username.charAt(0).toUpperCase() %>
+                                  </span>
+                                  <div class="nav-account-info">
+                                    <span class="nav-account-name">
+                                      <%= currentUser.username %>
+                                    </span>
+                                    <span class="nav-account-status">Signed in</span>
+                                  </div>
+                                </li>
+
+                                <li>
+                                  <hr class="dropdown-divider my-1">
+                                </li>
+
+                                <li>
+                                  <a class="dropdown-item nav-account-item" href="/users/profile">
+                                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                                    Profile
+                                  </a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item nav-account-item" href="/users/profile">
+                                    <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                                    My listings
+                                  </a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item nav-account-item" href="/listings/new">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                    Host your place
+                                  </a>
+                                </li>
+
+                                <li>
+                                  <hr class="dropdown-divider my-1">
+                                </li>
+
+                                <li>
+                                  <form action="/logout" method="POST" class="m-0">
+                                    <button type="submit" class="dropdown-item nav-account-item nav-account-logout">
+                                      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                                      Log out
+                                    </button>
+                                  </form>
+                                </li>
+
+                            </ul>
+                          </li>
+                          <% } %>
+
+                </ul>
+          </div><!-- /#navMain -->
+
   </div>
 </nav>
