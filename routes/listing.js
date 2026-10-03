@@ -9,7 +9,7 @@ router.get("/new", isLoggedIn, listingController.renderNewForm);
 router.get("/:id", listingController.showListing);
 router.post("/", isLoggedIn, upload.single("listing[image]"), listingController.createListing);
 router.get("/:id/edit", isLoggedIn, isOwner, listingController.renderEditForm);
-router.put("/:id", isLoggedIn, isOwner, listingController.updateListing);
+router.put("/:id", isLoggedIn, isOwner, upload.single("listing[image]"), listingController.updateListing);
 router.delete("/:id", isLoggedIn, isOwner, listingController.destroyListing);
 
 module.exports = router;

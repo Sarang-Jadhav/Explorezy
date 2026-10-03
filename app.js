@@ -15,12 +15,12 @@ const MongoStore = connectMongo.create ? connectMongo : (connectMongo.MongoStore
 const passport = require("passport");
 const configurePassport = require("./config/passport.js");
 
-app.set("view engine","ejs");
-app.set("views",path.join(__dirname,"views"));
-app.use(express.urlencoded({extended:true}));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
-app.engine('ejs',ejsMate);
-app.use(express.static(path.join(__dirname,"/public")));
+app.engine('ejs', ejsMate);
+app.use(express.static(path.join(__dirname, "/public")));
 
 const MONGO_URL = process.env.MONGODB_URI;
 
@@ -62,16 +62,16 @@ app.use((req, res, next) => {
     next();
 });
 
-main().then(()=>{
+main().then(() => {
     console.log("Connected to DB");
-}).catch(err =>{
+}).catch(err => {
     console.log(err);
 });
 async function main() {
     await mongoose.connect(MONGO_URL);
 }
 
-app.get("/",(req,res)=>{
+app.get("/", (req, res) => {
     res.send("Hi, I am root");
 });
 
@@ -81,7 +81,7 @@ app.use("/listings/:id/reviews", reviewRouter);
 
 // 404 handler for undefined routes
 app.use((req, res, next) => {
-    const err = new Error("Page Not Found");
+    const err = new Error(`Page Not Found: ${req.method} ${req.originalUrl}`);
     err.status = 404;
     next(err);
 });
@@ -136,6 +136,6 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT;
 
-app.listen(PORT,()=>{
+app.listen(PORT, () => {
     console.log(`server is listning to port ${PORT}`);
 });

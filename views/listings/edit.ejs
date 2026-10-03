@@ -4,7 +4,7 @@
     <br>
     <h3>Edit Listing: </h3>
     <br>
-    <form method="post" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation">
+    <form method="post" action="/listings/<%= listing._id %>?_method=PUT" enctype="multipart/form-data" novalidate class="needs-validation">
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
             <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required>
@@ -15,9 +15,16 @@
             <textarea name="listing[description]" cols="20" rows="2" class="form-control" required><%=listing.description%></textarea>
         </div>
         
+        <% if (listing.image && listing.image.url) { %>
+            <div class="mb-3">
+                <label class="form-label d-block">Original Listing Image</label>
+                <img src="<%= listing.image.url %>" alt="Listing Image" class="img-thumbnail" style="max-height: 200px;">
+            </div>
+        <% } %>
+
         <div class="mb-3">
-            <label for="image" class="form-label">Image</label>
-            <input name="listing[image]" value="<%= listing.image.url %>" type="text" class="form-control" required>
+            <label for="image" class="form-label">Upload New Image</label>
+            <input name="listing[image]" id="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
         </div>
         
         <div class="row">

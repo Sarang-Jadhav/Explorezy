@@ -223,12 +223,21 @@ const updateListing = async (req, res, next) => {
 
         const listing = await Listing.findById(id);
         if (!listing) {
+            if (req.file && req.file.filename) {
+                try {
+                    await cloudinary.uploader.destroy(req.file.filename);
+                } catch (cleanupErr) {
+                    console.error("Failed to delete new Cloudinary asset for missing listing:", cleanupErr);
+                }
+            }
             const err = new Error("Listing not found");
             err.status = 404;
             return next(err);
         }
 
-        const { title, description, price, location, country, image } = req.body.listing || {};
+        const oldImageFilename = listing.image?.filename;
+
+        const { title, description, price, location, country } = req.body.listing || {};
 
         const updatedData = {
             title,
@@ -238,11 +247,10 @@ const updateListing = async (req, res, next) => {
             country
         };
 
-        // Check if image URL is provided as a non-empty string
-        if (typeof image === "string" && image.trim() !== "") {
+        if (req.file) {
             updatedData.image = {
-                url: image.trim(),
-                filename: "listingimage"
+                url: req.file.path,
+                filename: req.file.filename
             };
         }
 
@@ -280,12 +288,36 @@ const updateListing = async (req, res, next) => {
             { runValidators: true }
         );
         if (!updatedListing) {
+            if (req.file && req.file.filename) {
+                try {
+                    await cloudinary.uploader.destroy(req.file.filename);
+                } catch (cleanupErr) {
+                    console.error("Failed to delete new Cloudinary asset for missing listing update:", cleanupErr);
+                }
+            }
             const err = new Error("Listing not found");
             err.status = 404;
             return next(err);
         }
+
+        // STEP 3: ONLY AFTER MongoDB update succeeds, attempt to delete old Cloudinary image
+        if (req.file && oldImageFilename && oldImageFilename !== "listingimage") {
+            try {
+                await cloudinary.uploader.destroy(oldImageFilename);
+            } catch (cleanupErr) {
+                console.error("Failed to delete old Cloudinary image after update:", cleanupErr);
+            }
+        }
+
         res.redirect(`/listings/${id}`);
     } catch (err) {
+        if (req.file && req.file.filename) {
+            try {
+                await cloudinary.uploader.destroy(req.file.filename);
+            } catch (cleanupErr) {
+                console.error("Failed to delete new Cloudinary asset after update failure:", cleanupErr);
+            }
+        }
         next(err);
     }
 };
