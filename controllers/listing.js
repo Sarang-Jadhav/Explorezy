@@ -323,15 +323,32 @@ const updateListing = async (req, res, next) => {
 };
 
 const destroyListing = async (req, res, next) => {
-    let { id } = req.params;
-    let deletedListing = await Listing.findByIdAndDelete(id);
-    if (!deletedListing) {
-        const err = new Error("Listing not found");
-        err.status = 404;
-        return next(err);
+    try {
+        let { id } = req.params;
+
+        const listing = await Listing.findById(id);
+        if (!listing) {
+            const err = new Error("Listing not found");
+            err.status = 404;
+            return next(err);
+        }
+
+        const imageFilename = listing.image?.filename;
+
+        await Listing.findByIdAndDelete(id);
+
+        if (imageFilename && imageFilename !== "listingimage") {
+            try {
+                await cloudinary.uploader.destroy(imageFilename);
+            } catch (cleanupErr) {
+                console.error(`Failed to delete Cloudinary image after listing deletion: ${imageFilename}`, cleanupErr);
+            }
+        }
+
+        res.redirect("/listings");
+    } catch (err) {
+        next(err);
     }
-    console.log(deletedListing);
-    res.redirect("/listings");
 };
 
 module.exports = {
