@@ -1,6 +1,7 @@
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
 const { geocodeListing } = require("../utils/geocode.js");
+const { cloudinary } = require("../config/cloudinary.js");
 
 function escapeRegex(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -162,7 +163,7 @@ const showListing = async (req, res, next) => {
 
 const createListing = async (req, res, next) => {
     try {
-        const { title, description, price, location, country, image } = req.body.listing || {};
+        const { title, description, price, location, country } = req.body.listing || {};
 
         let geometry = null;
         if (location && country) {
@@ -173,22 +174,34 @@ const createListing = async (req, res, next) => {
             req.flash("error", "Listing created, but the location could not be mapped.");
         }
 
-        const newListing = new Listing({
+        const listingData = {
             title,
             description,
             price,
             location,
             country,
             geometry: geometry || undefined,
-            image: {
-                url: image?.url,
-                filename: "listingimage"
-            },
             owner: req.user._id
-        });
+        };
+
+        if (req.file) {
+            listingData.image = {
+                url: req.file.path,
+                filename: req.file.filename
+            };
+        }
+
+        const newListing = new Listing(listingData);
         await newListing.save();
         res.redirect("/listings");
     } catch (err) {
+        if (req.file && req.file.filename) {
+            try {
+                await cloudinary.uploader.destroy(req.file.filename);
+            } catch (cleanupErr) {
+                console.error("Failed to delete Cloudinary asset after listing creation failure:", cleanupErr);
+            }
+        }
         next(err);
     }
 };
