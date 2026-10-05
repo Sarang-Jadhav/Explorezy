@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const app = express();
+const helmet = require("helmet");
 const mongoose = require("mongoose");
 const listingRouter = require("./routes/listing.js");
 const userRouter = require("./routes/user.js");
@@ -14,6 +15,62 @@ const connectMongo = require("connect-mongo");
 const MongoStore = connectMongo.create ? connectMongo : (connectMongo.MongoStore || connectMongo.default);
 const passport = require("passport");
 const configurePassport = require("./config/passport.js");
+
+const isProduction = process.env.NODE_ENV === "production";
+
+// HTTP Security Headers (Phase 9F-2A)
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: [
+                    "'self'",
+                    "'unsafe-inline'",
+                    "https://cdn.jsdelivr.net",
+                    "https://unpkg.com"
+                ],
+                styleSrc: [
+                    "'self'",
+                    "'unsafe-inline'",
+                    "https://cdn.jsdelivr.net",
+                    "https://cdnjs.cloudflare.com",
+                    "https://fonts.googleapis.com",
+                    "https://unpkg.com"
+                ],
+                fontSrc: [
+                    "'self'",
+                    "https://fonts.gstatic.com",
+                    "https://cdnjs.cloudflare.com",
+                    "data:"
+                ],
+                imgSrc: [
+                    "'self'",
+                    "data:",
+                    "https://res.cloudinary.com",
+                    "https://images.unsplash.com",
+                    "https://*.tile.openstreetmap.org",
+                    "https://unpkg.com"
+                ],
+                connectSrc: ["'self'"],
+                objectSrc: ["'none'"],
+                baseUri: ["'self'"],
+                formAction: ["'self'"],
+                frameAncestors: ["'self'"],
+                ...(isProduction ? { upgradeInsecureRequests: [] } : { upgradeInsecureRequests: null })
+            }
+        },
+        strictTransportSecurity: isProduction
+            ? {
+                  maxAge: 31536000,
+                  includeSubDomains: true
+              }
+            : false,
+        xContentTypeOptions: true,
+        xFrameOptions: { action: "sameorigin" },
+        referrerPolicy: { policy: "strict-origin-when-cross-origin" }
+    })
+);
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
