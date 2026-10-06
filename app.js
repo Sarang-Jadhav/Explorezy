@@ -1,6 +1,22 @@
 require("dotenv").config();
 const express = require("express");
 const app = express();
+
+// Express Trust Proxy Configuration (Phase 9F-3A)
+// In local development, proxy trust is disabled by default to prevent IP spoofing.
+// In production behind a reverse proxy (e.g., Render, Nginx, AWS ALB), set TRUST_PROXY.
+if (process.env.TRUST_PROXY) {
+    const tp = process.env.TRUST_PROXY.trim().toLowerCase();
+    if (tp === "true") {
+        app.set("trust proxy", true);
+    } else if (tp === "false") {
+        app.set("trust proxy", false);
+    } else if (!isNaN(Number(tp))) {
+        app.set("trust proxy", Number(tp));
+    } else {
+        app.set("trust proxy", process.env.TRUST_PROXY.trim());
+    }
+}
 const helmet = require("helmet");
 const mongoose = require("mongoose");
 const listingRouter = require("./routes/listing.js");
@@ -101,6 +117,7 @@ const sessionOptions = {
     cookie: {
         httpOnly: true,
         sameSite: "lax",
+        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days (Phase 9F-3A)
         secure: process.env.NODE_ENV === "production",
     },
 };
