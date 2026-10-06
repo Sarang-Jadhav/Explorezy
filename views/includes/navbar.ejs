@@ -98,6 +98,7 @@
 
                                 <li>
                                   <form action="/logout" method="POST" class="m-0">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                     <button type="submit" class="dropdown-item nav-account-item nav-account-logout">
                                       <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
                                       Log out

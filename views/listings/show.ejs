@@ -36,6 +36,7 @@
         <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn"> Edit </a>
     
         <form method="post" action="/listings/<%=listing._id%>?_method=DELETE">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn-dark offset-5">Delete</button>
         </form>
     </div>
@@ -149,6 +150,7 @@
             novalidate
             class="needs-validation mb-4"
         >
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <%/* ── Star rating input ───────────────────────────────────── */%>
             <div class="mb-3">
                 <label class="form-label fw-medium d-block">Your Rating</label>
@@ -256,6 +258,7 @@
                                 action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
                                 class="d-inline"
                             >
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <button
                                     type="submit"
                                     class="btn btn-sm btn-outline-secondary"

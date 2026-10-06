@@ -31,6 +31,7 @@ const connectMongo = require("connect-mongo");
 const MongoStore = connectMongo.create ? connectMongo : (connectMongo.MongoStore || connectMongo.default);
 const passport = require("passport");
 const configurePassport = require("./config/passport.js");
+const { generateToken } = require("./middleware/csrf.js");
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -133,6 +134,13 @@ app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     res.locals.currentUser = req.user;
+    if (req.session) {
+        const token = generateToken(req);
+        res.locals.csrfToken = token;
+        res.setHeader("X-CSRF-Token", token);
+    } else {
+        res.locals.csrfToken = "";
+    }
     next();
 });
 
@@ -174,6 +182,9 @@ app.use((err, req, res, next) => {
         message = "Validation failed: " + Object.values(err.errors || {}).map(e => e.message).join(", ");
     } else if (status === 404) {
         message = err.message || "Page Not Found";
+    } else if (err.code === "EBADCSRFTOKEN" || status === 403) {
+        status = 403;
+        message = "Forbidden: Invalid or missing CSRF token";
     }
 
     const safeMessage = String(message)
