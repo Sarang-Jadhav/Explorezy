@@ -144,14 +144,6 @@ app.use((req, res, next) => {
     next();
 });
 
-main().then(() => {
-    console.log("Connected to DB");
-}).catch(err => {
-    console.log(err);
-});
-async function main() {
-    await mongoose.connect(MONGO_URL);
-}
 
 app.get("/", (req, res) => {
     res.send("Hi, I am root");
@@ -219,8 +211,25 @@ app.use((err, req, res, next) => {
     `);
 });
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 8080;
 
-app.listen(PORT, () => {
-    console.log(`server is listning to port ${PORT}`);
-});
+async function main() {
+    await mongoose.connect(MONGO_URL);
+}
+
+main()
+    .then(() => {
+        console.log("Connected to DB");
+        app.listen(PORT, () => {
+            console.log(`server is listning to port ${PORT}`);
+        });
+    })
+    .catch((err) => {
+        console.error(
+            "Database connection failed:",
+            err && err.message
+                ? err.message.replace(/mongodb(\+srv)?:\/\/[^@\s]+@/g, "mongodb$1://[REDACTED]@")
+                : "Unknown database error"
+        );
+        process.exit(1);
+    });
